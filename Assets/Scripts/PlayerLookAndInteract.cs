@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace Frequency4
@@ -34,6 +35,7 @@ namespace Frequency4
         [SerializeField] private float reticleSize = 4f;
 
         private Camera playerCamera;
+        private DialogueUIController dialogueUI;
         private Vector3 baseLocalPosition;
         private float targetYaw;
         private float targetPitch;
@@ -45,6 +47,7 @@ namespace Frequency4
         private void Awake()
         {
             playerCamera = GetComponent<Camera>();
+            dialogueUI = FindFirstObjectByType<DialogueUIController>();
             baseLocalPosition = transform.localPosition;
 
             Vector3 initialEuler = transform.localEulerAngles;
@@ -83,7 +86,9 @@ namespace Frequency4
 
             if (Cursor.lockState != CursorLockMode.Locked)
             {
-                if (Mouse.current.leftButton.wasPressedThisFrame)
+                bool isDialogueChoiceOpen = dialogueUI != null && dialogueUI.IsChoiceVisible;
+                bool isPointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+                if (!isDialogueChoiceOpen && !isPointerOverUI && Mouse.current.leftButton.wasPressedThisFrame)
                 {
                     LockCursor();
                 }
